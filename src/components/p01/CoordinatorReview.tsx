@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { getProfileFeed } from "@/lib/db";
 import {
+  acceptBlocker,
   acceptEvidence,
   answerQuestion,
   compareRows,
@@ -250,72 +252,93 @@ function Workspace({ state }: { state: P01State }) {
                   </span>
                 </p>
               </div>
-              {e.accepted_in === null && (
-                <div className="flex flex-wrap gap-2">
-                  {e.evidence_id === "E-JIRA-01" && e.review_outcome !== "demonstrated" && (
-                    <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          run(
-                            "evidence",
-                            (s) =>
-                              recordEvidenceOutcome(
-                                s,
-                                e.evidence_id,
-                                "revision_requested",
-                                "P06 reviewer (stand-in)",
-                                now(),
-                              ),
-                            `${e.evidence_id}: P06 asked the student for a revision.`,
-                          )
-                        }
-                      >
-                        Test record: revision
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          run(
-                            "evidence",
-                            (s) =>
-                              recordEvidenceOutcome(
-                                s,
-                                e.evidence_id,
-                                "demonstrated",
-                                "P06 reviewer (stand-in)",
-                                now(),
-                              ),
-                            `${e.evidence_id}: P06 recorded the skill as demonstrated.`,
-                          )
-                        }
-                      >
-                        Test record: demonstrated
-                      </Button>
-                    </>
-                  )}
-                  <Button
-                    size="sm"
-                    onClick={() =>
-                      run(
-                        "evidence",
-                        (s) => acceptEvidence(s, "coordinator", e.evidence_id, now()),
-                        `${e.evidence_id} accepted. The skill is now reviewed, and the evidence ID is unchanged.`,
-                      )
-                    }
-                  >
-                    Accept evidence
-                  </Button>
-                </div>
-              )}
+              {e.accepted_in === null &&
+                (e.student_id !== v.student_id ? (
+                  <p className="text-xs text-muted-foreground lg:max-w-xs lg:text-right">
+                    Another student’s evidence. It cannot go on {v.full_name}’s profile.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                    {e.evidence_id === "E-JIRA-01" && e.review_outcome !== "demonstrated" && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            run(
+                              "evidence",
+                              (s) =>
+                                recordEvidenceOutcome(
+                                  s,
+                                  e.evidence_id,
+                                  "revision_requested",
+                                  "P06 reviewer (stand-in)",
+                                  now(),
+                                ),
+                              `${e.evidence_id}: P06 asked the student for a revision.`,
+                            )
+                          }
+                        >
+                          Test record: revision
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            run(
+                              "evidence",
+                              (s) =>
+                                recordEvidenceOutcome(
+                                  s,
+                                  e.evidence_id,
+                                  "demonstrated",
+                                  "P06 reviewer (stand-in)",
+                                  now(),
+                                ),
+                              `${e.evidence_id}: P06 recorded the skill as demonstrated.`,
+                            )
+                          }
+                        >
+                          Test record: demonstrated
+                        </Button>
+                      </>
+                    )}
+                    {e.review_outcome === "demonstrated" &&
+                      (() => {
+                        const blocked = acceptBlocker(state, e.evidence_id);
+                        return blocked ? (
+                          <p className="text-xs text-muted-foreground lg:max-w-xs lg:text-right">
+                            {blocked}
+                          </p>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              run(
+                                "evidence",
+                                (s) => acceptEvidence(s, "coordinator", e.evidence_id, now()),
+                                `${e.evidence_id} accepted. The skill is now reviewed, and the evidence ID is unchanged.`,
+                              )
+                            }
+                          >
+                            Accept evidence
+                          </Button>
+                        );
+                      })()}
+                  </div>
+                ))}
             </li>
           ))}
         </ul>
         <p className="mt-2 text-xs text-muted-foreground">
-          P06 is not connected yet: E-JIRA-01 and E-PBI-11 are test records. E-SQL-07 and E-PY-02
-          are P06’s own records in the class database.
+          Team 6 records P06 review decisions in{" "}
+          <Link to="/p06/review" className="font-medium text-primary underline">
+            Evidence review (Team 6)
+          </Link>
+          . E-SQL-07 and E-PY-02 are P06 reviews in the class database and are already on versions 2
+          and 3. E-JIRA-01 and E-PBI-11 are P06 demo records kept in this browser, because the class
+          database does not take writes for the demo students; here the test-record buttons stand in
+          for P06’s decision.
         </p>
         <Note where="evidence" />
       </Panel>

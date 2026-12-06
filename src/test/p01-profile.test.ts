@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptBlocker,
   acceptEvidence,
   addSkills,
   answerQuestion,
@@ -258,6 +259,34 @@ describe("P01 acceptance 3: self-declared until evidence is reviewed", () => {
       "E-PY-02",
       "E-SQL-07",
     ]);
+  });
+});
+
+describe("Coordinator page offers Accept only when it would succeed", () => {
+  it("offers Accept for this student's demonstrated evidence on a reviewed version", () => {
+    expect(acceptBlocker(demonstrated(), "E-JIRA-01")).toBeNull();
+  });
+  it("gives the reason instead for pending, other students' and already accepted evidence", () => {
+    expect(acceptBlocker(reviewed(), "E-JIRA-01")).toMatch(/pending/);
+    expect(acceptBlocker(demonstrated(), "E-PBI-11")).toMatch(/belongs to COOP-B002/);
+    expect(acceptBlocker(demonstrated(), "E-SQL-07")).toMatch(/already on profile version 2/);
+  });
+  it("waits for a submitted version to be reviewed first", () => {
+    const s = recordEvidenceOutcome(
+      submitted(),
+      "E-JIRA-01",
+      "demonstrated",
+      "P06 reviewer (stand-in)",
+      AT,
+    );
+    expect(acceptBlocker(s, "E-JIRA-01")).toMatch(/Finish that review first/);
+  });
+  it("matches acceptEvidence for every evidence record in the demo", () => {
+    for (const s of [makeP01Seed(), reviewed(), demonstrated()])
+      for (const e of s.evidence)
+        expect(acceptBlocker(s, e.evidence_id) === null).toBe(
+          refused(() => acceptEvidence(s, "coordinator", e.evidence_id, AT)) === "allowed",
+        );
   });
 });
 

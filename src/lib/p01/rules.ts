@@ -352,6 +352,20 @@ export function recordEvidenceOutcome(
 }
 
 /**
+ * Why the coordinator cannot accept this evidence now, or null when acceptEvidence would succeed.
+ * The coordinator page offers Accept only when this is null, so the button never ends in a refusal.
+ */
+export function acceptBlocker(s: P01State, evidenceId: string): string | null {
+  try {
+    acceptEvidence(s, "coordinator", evidenceId, "2000-01-01T00:00:00.000Z");
+    return null;
+  } catch (e) {
+    if (e instanceof RuleError) return e.message;
+    throw e;
+  }
+}
+
+/**
  * Coordinator accepts evidence that P06 recorded as demonstrated. This creates a new reviewed version in
  * which that one skill is reviewed; the evidence ID the student gave earlier is kept, not replaced.
  */
