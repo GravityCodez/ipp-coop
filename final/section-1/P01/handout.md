@@ -4,6 +4,8 @@
 
 **Objective:** One reviewed student profile that every other team can trust. Students say what they can do and what they want, a coordinator reviews it, and other teams receive only the reviewed version.
 
+**Hand-off:** P01 is step 1 of the student journey. Only the reviewed version leaves P01, as a p01-profile/1 row in the class database's format: P05's matching reads it unchanged (0 differences in 14 fields), and the export is ready for P04's applications. P01 reads the 44 shared skills, profile versions and P06's evidence reviews from Team 5's class database; edits to the demo students stay in the browser, because the database protects them.
+
 ## Key user stories
 
 **US1.** As a student, I want to see the coordinator's comment and answer it in a new version, so that my profile gets reviewed and the old version stays as it was.  
